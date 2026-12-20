@@ -13,11 +13,14 @@ Deakfish
      a  b  c  d  e  f  g  h
 
 
-sus: -8
-jos: +8
-stanga: -1
-dreapta: +1
-
+nord: -8
+sud: +8
+est: -1
+vest: +1
+nord-est: -7
+nord-vest: -9
+sud-est: +9
+sud-vest: +7
 
 
 notatie algebrica: 
