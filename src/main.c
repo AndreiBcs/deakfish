@@ -1,16 +1,12 @@
-#include <stdio.h>
 #include "bitboard.h"
+#include "board.h" 
 
 int main(void)
 {
-    initBitboards();
+    Board board;
+    set_starting_position(&board);
 
-    printBitboard(whitePawns);
-    printBitboard(whiteKnights);
-    printBitboard(whiteBishops);
-    printBitboard(whiteRooks);
-    printBitboard(whiteQueens);
-    printBitboard(whiteKing);
+    print_bitboard(board.all);
 
     return 0;
 }

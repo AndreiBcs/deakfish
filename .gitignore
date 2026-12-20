@@ -1,3 +1,4 @@
 *.o
 deakfish
-./build
+build/
+.vscode/

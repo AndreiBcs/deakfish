@@ -1,75 +1,58 @@
 #ifndef BITBOARD_H
 #define BITBOARD_H
 
-#include <stddef.h>
-#include <stdint.h>
+#include <stdbool.h>
 #include "types.h"
 
-extern const char *square_to_coordinates[64];
-
-typedef enum
+static inline Bitboard square_mask(Square sq)
 {
-    MOVED, NOT_MOVED
-} MoveStatus;
+    return 1ULL << sq;
+}
 
-extern int pawnMoves;
-extern int pawnAttacks[2];
-extern int knightMoves[8];
-extern int bishopMoves[4];
-extern int rookMoves[4];
-extern int queenMoves[8];
-extern int kingMoves[8];
-
-typedef enum
+static inline Bitboard rank_mask(Rank rank)
 {
-    PROMOTION_NONE,
-    PROMOTION_QUEEN,
-    PROMOTION_ROOK,
-    PROMOTION_BISHOP,
-    PROMOTION_KNIGHT
-} PromotionType;
+    return 0xFFULL << (rank * 8);
+}
 
-typedef struct
+static inline bool get_bit(Bitboard bb, Square sq)
 {
-    uint8_t from;
-    uint8_t to;
-    uint8_t promotion;
-} Move;
+    return bb & square_mask(sq);
+}
 
-extern Bitboard* whitePawns;
-extern Bitboard* whiteKnights;
-extern Bitboard* whiteBishops;
-extern Bitboard* whiteRooks;
-extern Bitboard* whiteQueens;
-extern Bitboard* whiteKing;
-
-extern Bitboard* blackPawns;
-extern Bitboard* blackKnights;
-extern Bitboard* blackBishops;
-extern Bitboard* blackRooks;
-extern Bitboard* blackQueens;
-extern Bitboard* blackKing;
-
-extern Bitboard* whiteKingAndRooks;
-extern Bitboard* blackKingAndRooks;
-extern Bitboard* whitePieces;
-extern Bitboard* blackPieces;
-extern Bitboard* allPieces;
-
-typedef struct 
+static inline void set_bit(Bitboard* bb, Square sq)
 {
-    Bitboard pieces[2][6]; // [color][piece_type]
-    Bitboard occupied[2]; // [color]
-    Bitboard all;
-} Board;
+    *bb |= square_mask(sq);
+}
 
-#define get_bit(bb, sq) ((*(bb)) & (1ULL << (sq)))
-#define set_bit(bb, sq) ((*(bb)) |= (1ULL << (sq)))
-#define pop_bit(bb, sq) ((*(bb)) &= ~(1ULL << (sq)))
-#define count_bits(bb) (__builtin_popcountll(*(bb)))
+static inline void clear_bit(Bitboard* bb, Square sq)
+{
+    *bb &= ~square_mask(sq);
+}
 
-void printBitboard(Bitboard* bb);
-void initBitboards();
-size_t generatePseudoLegalMoves(int color, Move *moves, size_t capacity);
+static inline int count_bits(Bitboard bb)
+{
+    return __builtin_popcountll(bb);
+}
+
+static inline Square get_lsb(Bitboard bb)
+{
+    if(bb == 0)
+    {
+        return no_sq;
+    }
+    return (Square)__builtin_ctzll(bb);
+}
+
+static inline Square pop_lsb(Bitboard* bb)
+{
+    Square lsb = get_lsb(*bb);
+    if(lsb != no_sq)
+    {
+        clear_bit(bb, lsb);
+    }
+    return lsb;
+}
+
+void print_bitboard(Bitboard bb);
 
 #endif
