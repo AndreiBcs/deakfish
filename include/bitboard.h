@@ -1,56 +1,40 @@
 #ifndef BITBOARD_H
 #define BITBOARD_H
 
+#include <stddef.h>
 #include <stdint.h>
-
-typedef uint64_t Bitboard;
-
-enum 
-{
-    a8, b8, c8, d8, e8, f8, g8, h8,
-    a7, b7, c7, d7, e7, f7, g7, h7,
-    a6, b6, c6, d6, e6, f6, g6, h6,
-    a5, b5, c5, d5, e5, f5, g5, h5,
-    a4, b4, c4, d4, e4, f4, g4, h4,
-    a3, b3, c3, d3, e3, f3, g3, h3,
-    a2, b2, c2, d2, e2, f2, g2, h2,
-    a1, b1, c1, d1, e1, f1, g1, h1, no_sq
-};
+#include "types.h"
 
 extern const char *square_to_coordinates[64];
 
-enum
-{
-    WHITE, BLACK
-};
-
-enum
-{
-    FILE_A, FILE_B, FILE_C, FILE_D, FILE_E, FILE_F, FILE_G, FILE_H
-};
-
-enum
-{
-    RANK_1, RANK_2, RANK_3, RANK_4, RANK_5, RANK_6, RANK_7, RANK_8
-};
-
-enum
-{
-    PAWN = 1, KNIGHT = 3, BISHOP = 3, ROOK = 5, QUEEN = 9, KING = 1000
-};
-
-enum
+typedef enum
 {
     MOVED, NOT_MOVED
-};
+} MoveStatus;
 
-int pawnMoves = 8;
-int pawnAttacks[2] = {7, 9};
-int knightMoves[8] = {6, 10, 15, 17, -6, -10, -15, -17};
-int bishopMoves[4] = {7, 9, -7, -9};
-int rookMoves[4] = {8, -8, 1, -1};
-int queenMoves[8] = {7, 9, -7, -9, 8, -8, 1, -1};
-int kingMoves[8] = {7, 9, -7, -9, 8, -8, 1, -1};
+extern int pawnMoves;
+extern int pawnAttacks[2];
+extern int knightMoves[8];
+extern int bishopMoves[4];
+extern int rookMoves[4];
+extern int queenMoves[8];
+extern int kingMoves[8];
+
+typedef enum
+{
+    PROMOTION_NONE,
+    PROMOTION_QUEEN,
+    PROMOTION_ROOK,
+    PROMOTION_BISHOP,
+    PROMOTION_KNIGHT
+} PromotionType;
+
+typedef struct
+{
+    uint8_t from;
+    uint8_t to;
+    uint8_t promotion;
+} Move;
 
 extern Bitboard* whitePawns;
 extern Bitboard* whiteKnights;
@@ -72,6 +56,13 @@ extern Bitboard* whitePieces;
 extern Bitboard* blackPieces;
 extern Bitboard* allPieces;
 
+typedef struct 
+{
+    Bitboard pieces[2][6]; // [color][piece_type]
+    Bitboard occupied[2]; // [color]
+    Bitboard all;
+} Board;
+
 #define get_bit(bb, sq) ((*(bb)) & (1ULL << (sq)))
 #define set_bit(bb, sq) ((*(bb)) |= (1ULL << (sq)))
 #define pop_bit(bb, sq) ((*(bb)) &= ~(1ULL << (sq)))
@@ -79,5 +70,6 @@ extern Bitboard* allPieces;
 
 void printBitboard(Bitboard* bb);
 void initBitboards();
+size_t generatePseudoLegalMoves(int color, Move *moves, size_t capacity);
 
 #endif
